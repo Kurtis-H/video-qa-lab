@@ -28,6 +28,7 @@ import json
 import os
 import shutil
 import subprocess
+import tempfile
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -243,4 +244,4 @@ def create_app(root: Path) -> FastAPI:
     return app
 
 
-app = create_app(Path(os.environ.get("UPLOAD_ROOT", "/tmp/video-uploads")))
+app = create_app(Path(os.environ.get("UPLOAD_ROOT") or Path(tempfile.gettempdir()) / "video-uploads"))
