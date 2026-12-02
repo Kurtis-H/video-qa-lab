@@ -71,3 +71,47 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
+
+  pipeline:
+    name: Upload pipeline refuses hostile files
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q pipeline
+
+  load:
+    name: Streaming load test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install ffmpeg
+        run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1.3.0
+      - run: npm ci
+      - name: Build the test media
+        run: bash media/make.sh
+      - name: 100 viewers on a healthy origin
+        run: |
+          node player/serve.mjs & sleep 1
+          VIEWERS=100 k6 run --summary-export=load-summary.json load/viewers.js
+          kill %1
+      - name: The test fails on a slow origin
+        run: |
+          SEGMENT_DELAY_MS=2500 node player/serve.mjs & sleep 1
+          if VIEWERS=10 k6 run -q load/viewers.js; then
+            echo "::error::the load test passed against an origin that makes every viewer stall"
+            exit 1
+          fi
+          echo "failed as it should: every segment arrives later than it plays"
+          kill %1

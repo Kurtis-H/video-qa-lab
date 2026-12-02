@@ -29,6 +29,9 @@ function locate(urlPath) {
 }
 
 const port = Number(process.env.PORT ?? 8600);
+// SEGMENT_DELAY_MS slows every segment, as an overloaded origin would: the load
+// test must fail when it's set high enough.
+const segmentDelay = Number(process.env.SEGMENT_DELAY_MS ?? 0);
 createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname);
   const file = locate(path);
@@ -42,10 +45,18 @@ createServer((req, res) => {
     res.writeHead(404).end("not found");
     return;
   }
+  if (segmentDelay > 0 && file.endsWith(".ts")) {
+    setTimeout(() => send(res, file, size), segmentDelay);
+    return;
+  }
+  send(res, file, size);
+}).listen(port, "127.0.0.1", () => console.log(`player on http://127.0.0.1:${port}`));
+
+function send(res, file, size) {
   res.writeHead(200, {
     "Content-Type": types[extname(file)] ?? "application/octet-stream",
     "Content-Length": size,
     "Cache-Control": "no-store",
   });
   createReadStream(file).pipe(res);
-}).listen(port, "127.0.0.1", () => console.log(`player on http://127.0.0.1:${port}`));
+}
