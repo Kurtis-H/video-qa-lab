@@ -1,0 +1,17 @@
+{
+  "name": "video-qa-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "media": "bash media/make.sh",
+    "serve": "node player/serve.mjs",
+    "test": "playwright test",
+    "prove": "node scripts/prove-player-bugs.mjs"
+  },
+  "dependencies": {
+    "hls.js": "1.7.4"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

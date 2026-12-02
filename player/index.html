@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test player</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1rem; background: #f4f4f4; }
+    video { width: 100%; max-width: 960px; background: #000; display: block; }
+    dl { display: grid; grid-template-columns: max-content auto; gap: .25rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Test player</h1>
+  <video id="video" controls muted playsinline></video>
+  <dl id="stats"></dl>
+  <script src="/hls.js/hls.min.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>
