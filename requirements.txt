@@ -1,3 +1,7 @@
 pytest==9.2.0
 fastapi==0.165.0
+# FastAPI requires opentelemetry-api with no upper bound, and 1.46.0 (4 Dec
+# 2026) changed get_logger(), which FastAPI calls on every request: every
+# request failed with a 500. Keep it here until FastAPI supports 1.46.
+opentelemetry-api==1.45.3
 httpx==0.29.0
