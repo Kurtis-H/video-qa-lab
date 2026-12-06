@@ -26,8 +26,12 @@ From the reference it builds the HLS ladder: three rungs with 2-second segments,
 | a seek lands where it was asked | A seek to 25.5 s lands within 0.5 s and playback carries on | `seek-snaps`: seeks snap back to the segment start |
 | shows the caption for each beep | "Beep 5" is an active, showing cue at 8.3 s | `no-captions`: subtitles load but never show |
 | survives a failed segment download | One segment request is reset; playback continues with no fatal error | `no-retry`: one failed segment is fatal |
+| no WCAG 2.1 AA violations, while playing | axe finds no WCAG 2.1 A or AA violation on the playing page | |
+| the video has a name a screen reader can announce | The video's accessible name describes the clip (it had none: a screen reader said only "video") | `no-name`: the label is dropped |
+| a keyboard alone can reach the player and pause and resume it | Tab focuses the player; Space pauses, then resumes | `keyboard-trap`: the player leaves the tab order |
+| captions are on from the start | A captions or subtitles track is showing with no setting changed | |
 
-`scripts/prove-player-bugs.mjs` runs each bug's test twice. Without the bug it must pass; with it (`?bug=<name>` on the player) it must fail. All four are caught:
+`scripts/prove-player-bugs.mjs` runs each bug's test twice. Without the bug it must pass; with it (`?bug=<name>` on the player) it must fail. All six are caught:
 
 | Planted bug | Without the bug | With the bug |
 |---|---|---|
@@ -35,6 +39,8 @@ From the reference it builds the HLS ladder: three rungs with 2-second segments,
 | no-captions | pass | fail (caught) |
 | seek-snaps | pass | fail (caught) |
 | no-retry | pass | fail (caught) |
+| no-name | pass | fail (caught) |
+| keyboard-trap | pass | fail (caught) |
 
 The tests use Google Chrome, not Playwright's bundled Chromium, which can't decode H.264 or AAC.
 

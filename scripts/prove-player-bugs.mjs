@@ -10,6 +10,8 @@ const BUGS = {
   "no-captions": "shows the caption for each beep",
   "seek-snaps": "a seek lands where it was asked",
   "no-retry": "survives a failed segment download",
+  "no-name": "the video has a name a screen reader can announce",
+  "keyboard-trap": "a keyboard alone can reach the player",
 };
 
 function run(title, bug) {

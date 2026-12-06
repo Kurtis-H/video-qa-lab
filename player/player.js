@@ -9,6 +9,14 @@ const BUG = params.get("bug") ?? "";
 const src = params.get("src") ?? "/media/master.m3u8";
 
 const video = document.getElementById("video");
+if (BUG === "no-name") {
+  // Bug: the label is dropped, so a screen reader announces only "video".
+  video.removeAttribute("aria-label");
+}
+if (BUG === "keyboard-trap") {
+  // Bug: the player is taken out of the tab order, so a keyboard can't reach it.
+  video.tabIndex = -1;
+}
 const qoe = {
   bug: BUG,
   requestedAt: null,
