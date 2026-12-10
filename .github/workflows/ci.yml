@@ -42,7 +42,13 @@ jobs:
       - name: Check the ladder
         run: python -m quality.ladder media/out/hls/master.m3u8
       - name: Prove the gate
-        run: python -m pytest -q quality
+        run: python -m pytest -q quality --junitxml=reports/quality.xml
+      - name: Report results to the quality dashboard
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            junit Quality gate tests: reports/quality.xml
 
   player:
     name: Player tests and planted bugs
@@ -62,7 +68,16 @@ jobs:
       - name: Build the test media
         run: bash media/make.sh
       - name: Player tests
-        run: npx playwright test
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: reports/player.xml
+        run: npx playwright test --reporter=list,html,junit
+      - name: Report results to the quality dashboard
+        # Before the planted-bug runs below, which rerun the tests against broken players.
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            junit Player tests (Playwright): reports/player.xml
       - name: Prove every planted player bug is caught
         run: node scripts/prove-player-bugs.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -84,7 +99,13 @@ jobs:
       - name: Install ffmpeg
         run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q pipeline
+      - run: python -m pytest -q pipeline --junitxml=reports/pipeline.xml
+      - name: Report results to the quality dashboard
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            junit Upload pipeline tests: reports/pipeline.xml
 
   load:
     name: Streaming load test
@@ -115,3 +136,9 @@ jobs:
           fi
           echo "failed as it should: every segment arrives later than it plays"
           kill %1
+      - name: Report results to the quality dashboard
+        if: always()
+        uses: Kurtis-H/quality-dashboard/report@6a1ab0046ad94806e493b26bade083f79aee2797 # main
+        with:
+          results: |
+            k6 Streaming load, 100 viewers (k6): load-summary.json
