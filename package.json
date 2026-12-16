@@ -9,7 +9,7 @@
     "prove": "node scripts/prove-player-bugs.mjs"
   },
   "dependencies": {
-    "hls.js": "1.7.4"
+    "hls.js": "1.7.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
